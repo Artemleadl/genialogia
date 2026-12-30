@@ -1,0 +1,8 @@
+.env
+.DS_Store
+__pycache__/
+audio/chapters_clean/
+audio/samples/
+audio/Po_rekam_i_godam_audiokniga.mp3
+audio/**/tmp-*
+*.pyc

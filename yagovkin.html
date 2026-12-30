@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Древо Яговкиных — Волчек — Дементьевых</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    :root {
+      --branch-yagovkin: light-dark(#764778, #c487c7);
+      --branch-volchek: light-dark(#2e6f56, #5eb894);
+      --branch-dementiev: light-dark(#2e5a88, #6aa3dc);
+      --branch-aleksashin: light-dark(#9a5b25, #e09956);
+    }
+    .dot-yagovkin { background: var(--branch-yagovkin); }
+    .dot-volchek { background: var(--branch-volchek); }
+    .dot-dementiev { background: var(--branch-dementiev); }
+    .dot-aleksashin { background: var(--branch-aleksashin); }
+    .person-card[data-branch="yagovkin"] { --branch-color: var(--branch-yagovkin); }
+    .person-card[data-branch="volchek"] { --branch-color: var(--branch-volchek); }
+    .person-card[data-branch="dementiev"] { --branch-color: var(--branch-dementiev); }
+    .person-card[data-branch="aleksashin"] { --branch-color: var(--branch-aleksashin); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">❦</div>
+        <div class="brand-text">
+          <h1>Древо Яговкиных</h1>
+          <p class="subtitle" id="meta-summary">Волчек · Дементьевы · Ланцовы · Алексашины</p>
+        </div>
+      </div>
+
+      <nav class="view-tabs" aria-label="Разделы">
+        <button type="button" class="tab-btn is-active" data-view="tree">
+          Древо <span class="badge" id="count-tree">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-view="directory">
+          Реестр <span class="badge" id="count-directory">0</span>
+        </button>
+      </nav>
+
+      <div class="toolbar-actions">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5"/>
+            <path d="M13 13l4.5 4.5" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="global-search" placeholder="Поиск по имени или году…" autocomplete="off" aria-label="Поиск по имени или году">
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <div id="search-results" class="search-dropdown" hidden></div>
+        </div>
+
+        <a href="index.html" class="toggle-pill" style="text-decoration:none;color:var(--accent);font-weight:600;border-color:var(--accent)">← Основное древо</a>
+
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Переключить тему" title="Сменить светлую/тёмную тему">
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.5"/>
+            <path d="M10 2v2m0 12v2M2 10h2m12 0h2M4.34 4.34l1.42 1.42m8.48 8.48l1.42 1.42M15.66 4.34l-1.42 1.42M5.76 14.24l-1.42 1.42" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M16.5 11.8A6.5 6.5 0 0 1 8.2 3.5a6.5 6.5 0 1 0 8.3 8.3Z" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <section id="view-tree" class="view-panel is-active" aria-label="Генеалогическое древо">
+        <div class="tree-subbar">
+          <div class="tree-subbar-left">
+            <div class="branch-filters" role="group" aria-label="Фильтр по ветвям">
+              <button type="button" class="chip is-active" data-branch="all">Все ветви</button>
+              <button type="button" class="chip" data-branch="yagovkin">
+                <span class="dot dot-yagovkin"></span>Яговкины
+              </button>
+              <button type="button" class="chip" data-branch="volchek">
+                <span class="dot dot-volchek"></span>Волчек
+              </button>
+              <button type="button" class="chip" data-branch="dementiev">
+                <span class="dot dot-dementiev"></span>Дементьевы / Ланцовы
+              </button>
+              <button type="button" class="chip" data-branch="aleksashin">
+                <span class="dot dot-aleksashin"></span>Алексашины
+              </button>
+            </div>
+          </div>
+
+          <div class="legend" aria-label="Условные обозначения">
+            <span class="legend-item"><i class="badge-conf conf-probable">С</i> Семейные сведения</span>
+            <button type="button" id="clear-highlight-btn" class="chip chip-ghost" hidden>Сбросить выделение</button>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvas-viewport" tabindex="0" aria-label="Интерактивный холст древа. Перетаскивайте мышью, масштабируйте колёсиком.">
+          <div class="canvas-stage" id="canvas-stage">
+            <div class="generation-guides" id="generation-guides" aria-hidden="true"></div>
+            <svg class="tree-edges" id="tree-edges" aria-hidden="true"></svg>
+            <div class="tree-nodes" id="tree-nodes"></div>
+          </div>
+
+          <div class="zoom-controls" aria-label="Управление масштабом">
+            <button type="button" id="zoom-in" class="zoom-btn" title="Приблизить (+)" aria-label="Приблизить">+</button>
+            <span class="zoom-level" id="zoom-level">100%</span>
+            <button type="button" id="zoom-out" class="zoom-btn" title="Отдалить (-)" aria-label="Отдалить">−</button>
+            <button type="button" id="zoom-fit" class="zoom-btn zoom-fit" title="Вместить всё (0)" aria-label="Вместить всё">⊡</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="view-directory" class="view-panel" aria-label="Реестр персон" hidden>
+        <div class="directory-controls">
+          <div class="dir-stats" id="dir-stats"></div>
+        </div>
+        <div class="directory-grid" id="directory-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="person-dialog" closedby="any" aria-labelledby="dialog-person-name">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div class="dialog-title-wrap">
+          <div class="dialog-badges" id="dialog-badges"></div>
+          <h1 id="dialog-person-name" class="dialog-name"></h1>
+          <p id="dialog-person-role" class="dialog-role"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="dialog-close" aria-label="Закрыть карточку" autofocus>✕</button>
+        </form>
+      </header>
+
+      <div class="dialog-body" id="dialog-body"></div>
+
+      <footer class="dialog-footer" id="dialog-footer">
+        <button type="button" id="btn-focus-tree" class="btn-primary">Показать в древе и подсветить родство</button>
+        <form method="dialog">
+          <button type="submit" class="btn-secondary">Закрыть</button>
+        </form>
+      </footer>
+    </div>
+  </dialog>
+
+  <script src="yagovkin-data.js?v=20261230a"></script>
+  <script src="yagovkin.js?v=20261230a"></script>
+</body>
+</html>

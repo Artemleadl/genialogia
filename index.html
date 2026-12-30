@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('color-scheme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Родословная книга — Потаповы, Кузнецовы, Макаровы, Маркеловы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">❦</div>
+        <div class="brand-text">
+          <h1>Родословная книга</h1>
+          <p class="subtitle" id="meta-summary">Загрузка архива…</p>
+        </div>
+      </div>
+
+      <nav class="view-tabs" aria-label="Разделы">
+        <button type="button" class="tab-btn is-active" data-view="tree">
+          Древо <span class="badge" id="count-tree">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-view="directory">
+          Реестр <span class="badge" id="count-directory">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-view="hypotheses">
+          Гипотезы <span class="badge" id="count-hypotheses">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-view="places">
+          Места и эпоха <span class="badge" id="count-places">6</span>
+        </button>
+        <button type="button" class="tab-btn" data-view="story">
+          История рода
+        </button>
+      </nav>
+
+      <div class="toolbar-actions">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="8.5" cy="8.5" r="5.5"/>
+            <path d="M13 13l4.5 4.5" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="global-search" placeholder="Поиск по имени, селу, году…" autocomplete="off" aria-label="Поиск по имени, месту или году">
+          <kbd class="kbd-hint" aria-hidden="true">/</kbd>
+          <div id="search-results" class="search-dropdown" hidden></div>
+        </div>
+
+        <label class="toggle-pill" title="Скрыть предков линии отца (Маркеловы, Землянцевы) для открытой публикации">
+          <input type="checkbox" id="public-mode-toggle">
+          <span>Без линии отца</span>
+        </label>
+
+        <a href="story.html" class="toggle-pill" style="text-decoration:none;color:var(--accent);font-weight:600;border-color:var(--accent)">Книга истории ↗</a>
+        <a href="poster.html" class="toggle-pill" style="text-decoration:none;color:var(--accent);font-weight:600;border-color:var(--accent)">Постер в рамку ↗</a>
+        <a href="yagovkin.html" class="toggle-pill" style="text-decoration:none;color:var(--accent);font-weight:600;border-color:var(--accent)">Древо Яговкиных ↗</a>
+
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Переключить тему" title="Сменить светлую/тёмную тему">
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.5"/>
+            <path d="M10 2v2m0 12v2M2 10h2m12 0h2M4.34 4.34l1.42 1.42m8.48 8.48l1.42 1.42M15.66 4.34l-1.42 1.42M5.76 14.24l-1.42 1.42" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <path d="M16.5 11.8A6.5 6.5 0 0 1 8.2 3.5a6.5 6.5 0 1 0 8.3 8.3Z" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- VIEW 1: INTERACTIVE TREE -->
+      <section id="view-tree" class="view-panel is-active" aria-label="Генеалогическое древо">
+        <div class="tree-subbar">
+          <div class="tree-subbar-left">
+            <div class="scope-switch" role="group" aria-label="Полнота древа">
+              <button type="button" class="scope-btn is-active" data-scope="direct">Прямая линия</button>
+              <button type="button" class="scope-btn" data-scope="all">С братьями и сёстрами</button>
+            </div>
+            <div class="branch-filters" role="group" aria-label="Фильтр по ветвям">
+            <button type="button" class="chip is-active" data-branch="all">Все ветви</button>
+            <button type="button" class="chip" data-branch="maternal">Линия матери</button>
+            <button type="button" class="chip" data-branch="paternal" id="chip-paternal">
+              <span class="dot dot-markelov"></span>Линия отца
+            </button>
+            <button type="button" class="chip" data-branch="potapov">
+              <span class="dot dot-potapov"></span>Потаповы / Пыруновы
+            </button>
+            <button type="button" class="chip" data-branch="kuznetsov">
+              <span class="dot dot-kuznetsov"></span>Кузнецовы / Чеботаревы
+            </button>
+            <button type="button" class="chip" data-branch="makarov">
+              <span class="dot dot-makarov"></span>Макаровы / Даниловы
+            </button>
+            <button type="button" class="chip" data-branch="markelov" id="chip-markelov">
+              <span class="dot dot-markelov"></span>Маркеловы / Землянцевы
+            </button>
+            </div>
+          </div>
+
+          <div class="legend" aria-label="Условные обозначения">
+            <span class="legend-item"><i class="badge-conf conf-confirmed">Д</i> Документ</span>
+            <span class="legend-item"><i class="badge-conf conf-probable">С</i> Семейные / вероятно</span>
+            <span class="legend-item"><i class="badge-conf conf-hypothesis">?</i> Гипотеза</span>
+            <button type="button" id="media-highlight-btn" class="chip" title="Подсветить в древе персон, у которых есть фото или архивные сканы">С фото и сканами</button>
+            <button type="button" id="clear-highlight-btn" class="chip chip-ghost" hidden>Сбросить выделение</button>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvas-viewport" tabindex="0" aria-label="Интерактивный холст древа. Перетаскивайте мышью, масштабируйте колёсиком.">
+          <div class="canvas-stage" id="canvas-stage">
+            <div class="generation-guides" id="generation-guides" aria-hidden="true"></div>
+            <svg class="tree-edges" id="tree-edges" aria-hidden="true"></svg>
+            <div class="tree-nodes" id="tree-nodes"></div>
+          </div>
+
+          <div class="zoom-controls" aria-label="Управление масштабом">
+            <button type="button" id="zoom-in" class="zoom-btn" title="Приблизить (+)" aria-label="Приблизить">+</button>
+            <span class="zoom-level" id="zoom-level">100%</span>
+            <button type="button" id="zoom-out" class="zoom-btn" title="Отдалить (-)" aria-label="Отдалить">−</button>
+            <button type="button" id="zoom-fit" class="zoom-btn zoom-fit" title="Вместить всё (0)" aria-label="Вместить всё">⊡</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: DIRECTORY -->
+      <section id="view-directory" class="view-panel" aria-label="Реестр персон" hidden>
+        <div class="directory-controls">
+          <div class="filter-group">
+            <label for="dir-confidence">Достоверность:</label>
+            <select id="dir-confidence">
+              <option value="all">Все статусы</option>
+              <option value="confirmed">Подтверждено документом (Д)</option>
+              <option value="probable">Вероятно / семейные (С)</option>
+              <option value="hypothesis">Гипотеза (?)</option>
+              <option value="family">Семейная схема</option>
+              <option value="rejected">Отклонено</option>
+            </select>
+          </div>
+          <div class="filter-group">
+            <label for="dir-scope">Связи в древе:</label>
+            <select id="dir-scope">
+              <option value="all">Все записи</option>
+              <option value="connected">Только в основном древе</option>
+              <option value="isolated">Боковые / вне связей</option>
+            </select>
+          </div>
+          <div class="dir-stats" id="dir-stats"></div>
+        </div>
+        <div class="directory-grid" id="directory-grid"></div>
+      </section>
+
+      <!-- VIEW 3: HYPOTHESES -->
+      <section id="view-hypotheses" class="view-panel" aria-label="Открытые гипотезы" hidden>
+        <div class="hypotheses-container" id="hypotheses-container"></div>
+      </section>
+
+      <!-- VIEW 4: PLACES & ERA PHOTOS -->
+      <section id="view-places" class="view-panel" aria-label="Места, исторические сводки и фото эпохи" hidden>
+        <div class="places-container" id="places-container"></div>
+      </section>
+
+      <!-- VIEW 5: LITERARY STORY -->
+      <section id="view-story" class="view-panel" aria-label="Литературная история рода" hidden>
+        <article class="story-container" id="story-container"></article>
+      </section>
+    </main>
+  </div>
+
+  <!-- PERSON DETAILS MODAL -->
+  <dialog id="person-dialog" closedby="any" aria-labelledby="dialog-person-name">
+    <div class="dialog-shell">
+      <header class="dialog-header">
+        <div class="dialog-title-wrap">
+          <div class="dialog-badges" id="dialog-badges"></div>
+          <h1 id="dialog-person-name" class="dialog-name"></h1>
+          <p id="dialog-person-role" class="dialog-role"></p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="dialog-close" aria-label="Закрыть карточку" autofocus>✕</button>
+        </form>
+      </header>
+
+      <div class="dialog-body" id="dialog-body"></div>
+
+      <footer class="dialog-footer" id="dialog-footer">
+        <button type="button" id="btn-focus-tree" class="btn-primary">Показать в древе и подсветить родство</button>
+        <form method="dialog">
+          <button type="submit" class="btn-secondary">Закрыть</button>
+        </form>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- MEDIA LIGHTBOX -->
+  <dialog id="media-lightbox" closedby="any" aria-labelledby="lightbox-title">
+    <div class="lightbox-shell">
+      <div class="lightbox-bar">
+        <div class="lightbox-meta">
+          <div class="lightbox-title-row">
+            <strong id="lightbox-title"></strong>
+            <span id="lightbox-record-badge" class="record-badge" hidden></span>
+          </div>
+          <span id="lightbox-caption"></span>
+        </div>
+        <div class="lightbox-actions">
+          <button type="button" id="lightbox-draw-btn" class="btn-secondary" title="Выделить нужную запись мышкой на снимке">Выделить запись</button>
+          <button type="button" id="lightbox-zoom-btn" class="btn-secondary">Крупнее 1:1</button>
+          <a id="lightbox-source" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer" hidden>Источник ↗</a>
+          <form method="dialog">
+            <button type="submit" class="btn-primary">Закрыть</button>
+          </form>
+        </div>
+      </div>
+      <div class="lightbox-stage" id="lightbox-stage">
+        <div class="lightbox-frame" id="lightbox-frame">
+          <img id="lightbox-img" src="" alt="">
+          <div class="lightbox-highlight-box" id="lightbox-highlight-box" hidden></div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="data.js?v=20261230a"></script>
+  <script src="app.js?v=20261230n"></script>
+</body>
+</html>

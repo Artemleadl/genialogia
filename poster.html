@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>История нашей семьи — Художественное родословное древо</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="poster.css?v=20261229d">
+</head>
+<body>
+  <header class="poster-toolbar">
+    <div class="toolbar-left">
+      <a href="index.html" class="back-link">← К архиву</a>
+      <a href="story.html" class="back-link">Книга истории</a>
+      <span class="toolbar-title">История нашей семьи · Постер в рамку</span>
+    </div>
+
+    <div class="toolbar-controls">
+      <label class="ctrl-group">
+        <span>Состав:</span>
+        <select id="poster-scope">
+          <option value="full">Полное древо (с линией отца)</option>
+          <option value="maternal">Линия матери (Потаповы и Макаровы)</option>
+        </select>
+      </label>
+
+      <label class="ctrl-group">
+        <span>Заголовок:</span>
+        <input type="text" id="poster-title-input" value="ИСТОРИЯ НАШЕЙ СЕМЬИ" maxlength="40" aria-label="Заголовок на табличке">
+      </label>
+
+      <label class="ctrl-check">
+        <input type="checkbox" id="poster-siblings" checked>
+        <span>Братья и сёстры предков</span>
+      </label>
+
+      <label class="ctrl-check">
+        <input type="checkbox" id="poster-roles" checked>
+        <span>Подписи родства</span>
+      </label>
+
+      <label class="ctrl-check">
+        <input type="checkbox" id="poster-hide-living-dates">
+        <span>Без дат живых</span>
+      </label>
+    </div>
+
+    <div class="toolbar-actions">
+      <button type="button" id="btn-export-svg" class="btn-outline">Скачать SVG</button>
+      <button type="button" id="btn-export-png" class="btn-outline">Скачать PNG (4K)</button>
+      <button type="button" id="btn-print" class="btn-primary">Печать / PDF</button>
+    </div>
+  </header>
+
+  <main class="poster-stage">
+    <div class="poster-frame-wrap" id="poster-frame-wrap">
+      <svg id="poster-svg" viewBox="0 0 2600 1950" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Художественное родословное древо на фоне дуба"></svg>
+    </div>
+  </main>
+
+  <script src="data.js?v=20261229e"></script>
+  <script src="poster.js?v=20261229e"></script>
+</body>
+</html>
